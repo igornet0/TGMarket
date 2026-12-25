@@ -1,0 +1,393 @@
+version: '3.8'
+
+services:
+  # Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: tgmarket_postgres
+    environment:
+      POSTGRES_DB: tgmarket
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - tgmarket_network
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: tgmarket_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - tgmarket_network
+
+  # Auth Service
+  auth-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.auth
+    container_name: tgmarket_auth
+    environment:
+      PORT: 8001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8001:8001"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # User Service
+  user-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.user
+    container_name: tgmarket_user
+    environment:
+      PORT: 8002
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8002:8002"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Product Service
+  product-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.product
+    container_name: tgmarket_product
+    environment:
+      PORT: 8003
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8003:8003"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Cart Service
+  cart-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.cart
+    container_name: tgmarket_cart
+    environment:
+      PORT: 8004
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8004:8004"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Order Service
+  order-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.order
+    container_name: tgmarket_order
+    environment:
+      PORT: 8005
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8005:8005"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Payment Service
+  payment-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.payment
+    container_name: tgmarket_payment
+    environment:
+      PORT: 8006
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8006:8006"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Inventory Service
+  inventory-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.inventory
+    container_name: tgmarket_inventory
+    environment:
+      PORT: 8007
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8007:8007"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Notification Service
+  notification-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.notification
+    container_name: tgmarket_notification
+    environment:
+      PORT: 8009
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8009:8009"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Delivery Service
+  delivery-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.delivery
+    container_name: tgmarket_delivery
+    environment:
+      PORT: 8008
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8008:8008"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Search Service
+  search-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.search
+    container_name: tgmarket_search
+    environment:
+      PORT: 8010
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8010:8010"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Analytics Service
+  analytics-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.analytics
+    container_name: tgmarket_analytics
+    environment:
+      PORT: 8011
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8011:8011"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Admin Service
+  admin-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.admin
+    container_name: tgmarket_admin
+    environment:
+      PORT: 8012
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: password
+      DB_NAME: tgmarket
+      DB_SSLMODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8012:8012"
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - tgmarket_network
+
+  # Gateway Service
+  gateway-service:
+    build:
+      context: ./
+      dockerfile: deployments/docker/Dockerfile.gateway
+    container_name: tgmarket_gateway
+    environment:
+      PORT: 8080
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 3600
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+      - payment-service
+      - inventory-service
+      - notification-service
+      - delivery-service
+      - search-service
+      - analytics-service
+      - admin-service
+    networks:
+      - tgmarket_network
+
+  # Frontend (React)
+  frontend:
+    build:
+      context: ./front_tgmrket
+      dockerfile: Dockerfile
+    container_name: tgmarket_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - user-service
+      - product-service
+      - cart-service
+    networks:
+      - tgmarket_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  tgmarket_network:
+    driver: bridge
